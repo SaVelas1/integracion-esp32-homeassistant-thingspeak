@@ -1,0 +1,130 @@
+- id: '1795719073597'
+  alias: high light
+  description: ''
+  triggers:
+  - trigger: plant.illuminance_became_high
+    target:
+      area_id: crop1
+    options:
+      behavior: each
+  conditions: []
+  actions:
+  - action: number.set_value
+    metadata: {}
+    target:
+      entity_id: number.crop1_main_sensors_ttgo_plant_servo
+    data:
+      value: '100'
+  mode: single
+- id: '1795719218075'
+  alias: normal light
+  description: ''
+  triggers:
+  - trigger: plant.illuminance_became_ok
+    target:
+      area_id: crop1
+    options:
+      behavior: each
+  conditions: []
+  actions:
+  - action: number.set_value
+    metadata: {}
+    target:
+      entity_id: number.crop1_main_sensors_ttgo_plant_servo
+    data:
+      value: '-100'
+  mode: single
+- id: '1795742669826'
+  alias: high humidity
+  description: ''
+  triggers:
+  - trigger: plant.humidity_became_high
+    target:
+      area_id: crop1
+    options:
+      behavior: each
+  conditions: []
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    target:
+      entity_id: light.crop1_main_sensors_ttgo_binary_light
+    data: {}
+  mode: single
+- id: '1795742796990'
+  alias: normal humidity
+  description: ''
+  triggers:
+  - trigger: plant.humidity_became_ok
+    target:
+      area_id: crop1
+    options:
+      behavior: each
+  conditions: []
+  actions:
+  - action: light.turn_off
+    metadata: {}
+    target:
+      entity_id: light.crop1_main_sensors_ttgo_binary_light
+    data: {}
+  mode: single
+- id: '1795822232659'
+  alias: cold night
+  description: ''
+  triggers:
+  - trigger: temperature.crossed_threshold
+    target:
+      device_id: 69ea064c85b9ba4f6fb3aaa8f687205d
+    options:
+      behavior: each
+      for:
+        hours: 0
+        minutes: 30
+        seconds: 0
+      threshold:
+        type: below
+        value:
+          active_choice: number
+          number: 15
+          unit_of_measurement: °C
+  conditions:
+  - condition: sun.is_night
+    options: {}
+  actions:
+  - action: number.set_value
+    metadata: {}
+    target:
+      entity_id: number.crop1_main_sensors_ttgo_plant_servo
+    data:
+      value: '60'
+  mode: single
+- id: '1796467437120'
+  alias: Send data to ThingSpeak
+  triggers:
+  - trigger: time_pattern
+    minutes: /1
+  conditions:
+  - condition: template
+    value_template: "{{ not (\n     states('sensor.crop1_main_sensors_ttgo_temperature')
+      in ['unavailable','unknown']\n  or states('sensor.crop1_main_sensors_ttgo_humidity')
+      in ['unavailable','unknown']\n  or states('sensor.main_sensors_ttgo_light_intensity')
+      in ['unavailable','unknown']\n) }}\n"
+  actions:
+  - action: rest_command.send_to_thingspeak
+    data:
+      temp: '{{ states(''sensor.crop1_main_sensors_ttgo_temperature'') }}'
+      hum: '{{ states(''sensor.crop1_main_sensors_ttgo_humidity'') }}'
+      light: '{{ states(''sensor.main_sensors_ttgo_light_intensity'') }}'
+      weather: '{{ state_attr(''weather.crop1_met_no_6_1607511_75_5812572'', ''uv_index'')
+        | default(0) }}'
+      sun: '{{ state_attr(''sun.sun'', ''elevation'') | default(0) }}'
+      binlight: '{{ 1 if is_state(''light.crop1_main_sensors_ttgo_binary_light'',
+        ''on'') else 0 }}'
+      servo: '{{ states(''number.crop1_main_sensors_ttgo_plant_servo'') | float(0)
+        }}'
+      outtemp: '{{ state_attr(''weather.crop1_met_no_6_1607511_75_5812572'', ''temperature'')
+        }}'
+      status: '{{ ''Online'' if is_state(''binary_sensor.main_sensors_ttgo_online'',
+        ''on'') else ''Offline'' }} - {{ states(''weather.crop1_met_no_6_1607511_75_5812572'')
+        }}'
+  mode: single

@@ -1,0 +1,103 @@
+# Board: Espressif ESP-WROVER-KIT
+# Definition: definitions/boards/esp-wrover-kit/manifest.yaml
+
+esphome:
+  name: main-sensors-ttgo
+  friendly_name: main-sensors-ttgo
+
+esp32:
+  variant: esp32
+
+logger:
+
+api:
+  encryption:
+  #la llave de la api ha sido removida y reemplazada con "API-KEY-HERE"
+    key: "API-KEY-HERE"
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: main-sensors-tt Fallback Hotspot
+    #la contraseña del hotspot ha sido removida y reemplazada con "PASSWORD-HERE"
+    password: "PASSWORD-HERE"
+
+captive_portal:
+binary_sensor:
+  - platform: status
+    name: "Online"
+
+sensor:
+  - platform: uptime
+    name: "Uptime"
+    #el sensor de luz LDR
+  - platform: adc
+    pin: GPIO34
+    name: Light Intensity
+    attenuation: 12db
+    update_interval: 5s
+    samples: 10
+    unit_of_measurement: lx
+    device_class: illuminance
+    filters:
+      - calibrate_linear:
+          - 0.15 -> 1.0
+          - 2.80 -> 65535.0
+      - clamp:
+          min_value: 1.0
+          max_value: 65535.0
+
+
+          #el sensor DHT20
+  - platform: aht10
+    id: sensor_aht10_1
+    humidity:
+      name: Humidity
+      id: sensor_aht10_1_humidity
+    temperature:
+      name: Temperature
+      id: sensor_aht10_1_temperature
+    update_interval: 5s
+
+    variant: AHT20
+i2c:
+  - id: i2c_1
+    scl: 22
+    sda: 21
+
+output:
+#la definicion del pin usado para el servo
+  - platform: ledc
+    id: output_ledc_1
+    pin: GPIO25
+    frequency: 50 Hz
+    #la definicion del pin usado para el LED
+  - platform: gpio
+    id: output_gpio_1
+    pin: GPIO14
+
+servo:
+  - id: servo_1
+    output: output_ledc_1
+#el control del servo
+number:
+  - platform: template
+    name: "Plant Servo"
+    min_value: -100
+    max_value: 100
+    step: 1
+    optimistic: true
+    set_action:
+      then:
+        - servo.write:
+            id: servo_1
+            level: !lambda 'return x / 100.0;'
+#el led indicador
+light:
+  - platform: binary
+    name: Binary Light
+    id: light_binary_1
+    output: output_gpio_1

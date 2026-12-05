@@ -1,0 +1,10 @@
+send_to_thingspeak:
+  url: "https://api.thingspeak.com/update"
+  # se define el metodo de solicitud HTTP POST
+  method: POST
+  headers:
+  # se indica donde se encuentra la llave the API de escritura de ThingSpeak
+    THINGSPEAKAPIKEY: !secret thingspeak_write_api_key
+  content_type: "application/x-www-form-urlencoded"
+  #se indican los campos y variables a enviar a ThingSpeak
+  payload: "field1={{ temp }}&field2={{ hum }}&field3={{ light }}&field4={{ weather }}&field5={{ sun }}&field6={{ binlight }}&field7={{ servo }}&field8={{ outtemp }}&status={{ status | urlencode }}"
