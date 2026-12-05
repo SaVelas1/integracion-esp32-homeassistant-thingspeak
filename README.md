@@ -203,7 +203,8 @@ integracion-esp32-homeassistant-thingspeak/
     ├── 03_home_assistant_automation.png
     ├── 04_http_post_execution.png
     ├── 05_integracion_completa.png
-    └── 06_topologia_sistema.png
+    ├── 06_topologia_sistema.png
+    └── 07_historial_datos_thingspeak.csv
     
 ```
 
@@ -234,4 +235,4 @@ La arquitectura implementada combina monitoreo y automatización local con almac
 - [`ESPHome/`](ESPHome/): configuración del ESP32 y sus sensores.
 - [`HOME_ASSISTANT/`](HOME_ASSISTANT/): configuración de Home Assistant, automatizaciones y comando HTTP POST.
 - [`THINGSPEAK/`](THINGSPEAK/): documentación del canal de ThingSpeak y capturas de pantalla.
-- [`EVIDENCIAS/`](EVIDENCIAS/): capturas que documentan la implementación y el funcionamiento del sistema.
+- [`EVIDENCIAS/`](EVIDENCIAS/): capturas que documentan la implementación y el funcionamiento del sistema. Ademas, se ha añadido un csv con los datos capturados todo el dia por ThingSpeak. 
